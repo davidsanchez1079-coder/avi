@@ -12,16 +12,24 @@ export function LoginForm({ errorParam }: { errorParam?: string }) {
   );
   const [cargando, setCargando] = React.useState(false);
 
-  async function enviar(e: React.FormEvent) {
+  async function enviar(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
     setMensaje(null);
     setCargando(true);
     try {
+      // Valor real del input en el submit (autofill a veces no dispara onChange y el estado queda vacío).
+      const desdeFormulario = (new FormData(e.currentTarget).get("email") as string) ?? "";
+      const correo = desdeFormulario.trim() || email.trim();
+      if (!correo) {
+        setError("Introduce un correo electrónico.");
+        return;
+      }
+
       const supabase = createClient();
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       const { error: err } = await supabase.auth.signInWithOtp({
-        email: email.trim(),
+        email: correo,
         options: { emailRedirectTo: `${origin}/auth/callback` },
       });
       if (err) {
