@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/credentials";
 
 const RUTAS_PUBLICAS = ["/login", "/auth/callback"];
 
@@ -16,9 +17,24 @@ function esRutaPublica(pathname: string) {
 export async function updateSession(request: NextRequest) {
   let respuesta = NextResponse.next({ request });
 
+  if (!isSupabaseConfigured()) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY son obligatorias en producción.",
+      );
+    }
+    console.warn(
+      "[supabase] Faltan variables en .env.local; el proxy de sesión está desactivado. Copia .env.example.",
+    );
+    return respuesta;
+  }
+
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL!.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!.trim();
+
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    url,
+    anonKey,
     {
       cookies: {
         getAll() {

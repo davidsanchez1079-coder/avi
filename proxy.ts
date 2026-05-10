@@ -1,7 +1,8 @@
 import { type NextRequest } from "next/server";
 import { updateSession } from "@/lib/supabase/middleware";
 
-export async function middleware(request: NextRequest) {
+/** Proxy (antes middleware): refresca sesión Supabase y protege rutas. Convención Next.js 16+. */
+export async function proxy(request: NextRequest) {
   return updateSession(request);
 }
 

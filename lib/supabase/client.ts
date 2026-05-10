@@ -1,9 +1,8 @@
 import { createBrowserClient } from "@supabase/ssr";
+import { getSupabaseCredentials } from "@/lib/supabase/credentials";
 
 /** Cliente Supabase en el navegador (formularios, login). */
 export function createClient() {
-  return createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-  );
+  const { url, anonKey } = getSupabaseCredentials();
+  return createBrowserClient(url, anonKey);
 }
