@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import * as React from "react";
+import { AdjuntosFormFields } from "@/components/adjuntos-form-fields";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EstadoCapturaBadges, type PromocionCaptura } from "@/components/estado-captura-badges";
 import {
   agregarAdjuntosACaptura,
   archivarCaptura,
@@ -11,7 +13,7 @@ import {
   promoverANota,
   promoverATarea,
 } from "@/lib/actions/captures";
-import type { EstadoCaptura, FilaAdjunto, FilaCaptura } from "@/lib/types";
+import type { FilaAdjunto, FilaCaptura } from "@/lib/types";
 import { tituloSugeridoDesdeCaptura } from "@/lib/titulo-captura";
 
 type AdjuntoConUrl = FilaAdjunto & { urlFirma: string | null };
@@ -23,12 +25,6 @@ type Props = {
   tareaRelacionada: { id: string } | null;
 };
 
-function etiquetaEstado(s: EstadoCaptura) {
-  if (s === "pending") return "Pendiente";
-  if (s === "classified") return "Clasificada";
-  return "Archivada";
-}
-
 /** Detalle de captura: enlaces, adjuntos, clasificación manual y acciones destructivas con confirmación. */
 export function CapturaDetalleCliente({
   captura,
@@ -38,6 +34,12 @@ export function CapturaDetalleCliente({
 }: Props) {
   const router = useRouter();
   const [error, setError] = React.useState<string | null>(null);
+
+  const promocion: PromocionCaptura | null = notaRelacionada
+    ? { tipo: "nota", id: notaRelacionada.id }
+    : tareaRelacionada
+      ? { tipo: "tarea", id: tareaRelacionada.id }
+      : null;
 
   const tituloInicial = tituloSugeridoDesdeCaptura(captura.body, captura.link_url);
   const cuerpoInicial = captura.body ?? "";
@@ -114,46 +116,52 @@ export function CapturaDetalleCliente({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-zinc-200 px-3 py-1 text-xs font-medium text-zinc-800 dark:bg-zinc-800 dark:text-zinc-200">
-          {etiquetaEstado(captura.status)}
-        </span>
+      <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2">
+          <EstadoCapturaBadges status={captura.status} promocion={promocion} />
+        </div>
         <span className="text-xs text-zinc-500 dark:text-zinc-400">
           Creada {new Date(captura.created_at).toLocaleString("es")}
         </span>
       </div>
 
       {captura.link_url ? (
-        <div>
-          <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Enlace</h2>
+        <section className="rounded-2xl border border-zinc-200/90 bg-zinc-50/70 p-4 dark:border-zinc-800 dark:bg-zinc-950/40">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Enlace
+          </h2>
           <a
             href={captura.link_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-1 break-all text-violet-600 hover:underline dark:text-violet-400"
+            className="mt-2 block break-all text-sm font-medium text-violet-600 hover:underline dark:text-violet-400"
           >
             {captura.link_url}
           </a>
-        </div>
+        </section>
       ) : null}
 
       {captura.body ? (
-        <div>
-          <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Texto</h2>
-          <pre className="mt-2 whitespace-pre-wrap rounded-lg border border-zinc-200 bg-white p-4 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+        <section className="rounded-2xl border border-zinc-200/90 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-900/60">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Texto
+          </h2>
+          <pre className="mt-3 max-h-[min(24rem,50vh)] overflow-auto whitespace-pre-wrap text-sm leading-relaxed text-zinc-900 dark:text-zinc-100">
             {captura.body}
           </pre>
-        </div>
+        </section>
       ) : null}
 
       {adjuntos.length > 0 ? (
-        <div>
-          <h2 className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Archivos</h2>
-          <ul className="mt-2 space-y-3">
+        <section>
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+            Archivos
+          </h2>
+          <ul className="mt-3 space-y-3">
             {adjuntos.map((a) => (
               <li
                 key={a.id}
-                className="flex flex-wrap items-center gap-3 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700"
+                className="flex flex-wrap items-center gap-3 rounded-2xl border border-zinc-200 bg-zinc-50/50 p-3 dark:border-zinc-700 dark:bg-zinc-900/40"
               >
                 {a.mime_type?.startsWith("image/") && a.urlFirma ? (
                   <>
@@ -161,7 +169,7 @@ export function CapturaDetalleCliente({
                     <img
                       src={a.urlFirma}
                       alt={a.original_filename ?? "Adjunto"}
-                      className="max-h-40 max-w-full rounded-md object-contain"
+                      className="max-h-44 max-w-full rounded-lg object-contain shadow-sm"
                     />
                   </>
                 ) : null}
@@ -174,7 +182,7 @@ export function CapturaDetalleCliente({
                       href={a.urlFirma}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-xs text-violet-600 hover:underline dark:text-violet-400"
+                      className="mt-1 inline-block text-xs font-medium text-violet-600 hover:underline dark:text-violet-400"
                     >
                       Abrir o descargar
                     </a>
@@ -185,22 +193,20 @@ export function CapturaDetalleCliente({
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
 
       {pendiente && (
-        <form onSubmit={onMasAdjuntos} className="rounded-xl border border-dashed border-zinc-300 p-4 dark:border-zinc-600">
-          <h3 className="text-sm font-medium text-zinc-800 dark:text-zinc-200">Añadir archivos</h3>
-          <input
-            name="archivos"
-            type="file"
-            multiple
-            className="mt-2 block w-full text-sm text-zinc-600 file:mr-3 file:rounded-md file:border-0 file:bg-zinc-800 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:text-zinc-300"
-          />
+        <form
+          onSubmit={onMasAdjuntos}
+          className="space-y-4 rounded-2xl border border-dashed border-violet-200/80 bg-violet-50/30 p-4 dark:border-violet-900/40 dark:bg-violet-950/20"
+        >
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Añadir archivos</h3>
+          <AdjuntosFormFields idPrefix={`captura-${captura.id}`} disabled={cargandoAdjuntos} />
           <button
             type="submit"
             disabled={cargandoAdjuntos}
-            className="mt-3 rounded-lg bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             {cargandoAdjuntos ? "Subiendo…" : "Subir archivos"}
           </button>
@@ -208,32 +214,35 @@ export function CapturaDetalleCliente({
       )}
 
       {clasificada && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">
+        <div className="rounded-2xl border border-emerald-200/90 bg-emerald-50/80 p-4 text-sm text-emerald-950 dark:border-emerald-900/50 dark:bg-emerald-950/35 dark:text-emerald-100">
           {notaRelacionada ? (
             <p>
-              Esta entrada ya es una nota.{" "}
-              <Link href={`/notas/${notaRelacionada.id}`} className="font-medium underline">
+              Esta entrada está vinculada a una nota.{" "}
+              <Link href={`/notas/${notaRelacionada.id}`} className="font-semibold underline underline-offset-2">
                 Ir a la nota
               </Link>
             </p>
           ) : null}
           {tareaRelacionada ? (
             <p>
-              Esta entrada ya es una tarea.{" "}
-              <Link href={`/tareas/${tareaRelacionada.id}`} className="font-medium underline">
+              Esta entrada está vinculada a una tarea.{" "}
+              <Link href={`/tareas/${tareaRelacionada.id}`} className="font-semibold underline underline-offset-2">
                 Ir a la tarea
               </Link>
             </p>
           ) : null}
           {!notaRelacionada && !tareaRelacionada ? (
-            <p>Clasificada (sin enlace a nota/tarea en base de datos).</p>
+            <p>Clasificada (sin enlace a nota o tarea en la base de datos).</p>
           ) : null}
         </div>
       )}
 
       {pendiente && (
-        <div className="grid gap-8 lg:grid-cols-2">
-          <form onSubmit={onPromoverNota} className="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <form
+            onSubmit={onPromoverNota}
+            className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900/60"
+          >
             <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Convertir en nota</h3>
             <div>
               <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Título</label>
@@ -254,13 +263,16 @@ export function CapturaDetalleCliente({
             </div>
             <button
               type="submit"
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-violet-700"
             >
               Crear nota
             </button>
           </form>
 
-          <form onSubmit={onPromoverTarea} className="space-y-3 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+          <form
+            onSubmit={onPromoverTarea}
+            className="space-y-3 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900/60"
+          >
             <h3 className="font-semibold text-zinc-900 dark:text-zinc-50">Convertir en tarea</h3>
             <div>
               <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Título</label>
@@ -290,7 +302,7 @@ export function CapturaDetalleCliente({
             </div>
             <button
               type="submit"
-              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+              className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-violet-700"
             >
               Crear tarea
             </button>

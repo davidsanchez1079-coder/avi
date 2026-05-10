@@ -1,5 +1,6 @@
 "use client";
 
+import { AdjuntosFormFields } from "@/components/adjuntos-form-fields";
 import { crearCaptura } from "@/lib/actions/captures";
 import { useRouter } from "next/navigation";
 import * as React from "react";
@@ -29,7 +30,7 @@ export function NuevaCapturaForm() {
   }
 
   return (
-    <form onSubmit={enviar} className="flex max-w-2xl flex-col gap-4" encType="multipart/form-data">
+    <form onSubmit={enviar} className="flex max-w-2xl flex-col gap-6" encType="multipart/form-data">
       <div>
         <label htmlFor="body" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
           Texto (opcional si hay enlace o archivos)
@@ -38,7 +39,7 @@ export function NuevaCapturaForm() {
           id="body"
           name="body"
           rows={6}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 shadow-sm outline-none focus:ring-2 focus:ring-violet-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
+          className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-zinc-900 shadow-sm outline-none focus:ring-2 focus:ring-violet-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
           placeholder="Escribe o pega aquí…"
         />
       </div>
@@ -50,39 +51,33 @@ export function NuevaCapturaForm() {
           id="link_url"
           name="link_url"
           type="url"
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-zinc-900 shadow-sm outline-none focus:ring-2 focus:ring-violet-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
+          className="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-zinc-900 shadow-sm outline-none focus:ring-2 focus:ring-violet-500 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-100"
           placeholder="https://…"
         />
       </div>
-      <div>
-        <label htmlFor="archivos" className="mb-1 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-          Archivos (fotos, PDF, etc.)
-        </label>
-        <input
-          id="archivos"
-          name="archivos"
-          type="file"
-          multiple
-          className="block w-full text-sm text-zinc-600 file:mr-3 file:rounded-md file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-white dark:text-zinc-300"
-        />
+      <div className="rounded-2xl border border-dashed border-zinc-300 bg-zinc-50/80 p-4 dark:border-zinc-600 dark:bg-zinc-900/40">
+        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">Adjuntos</h2>
+        <div className="mt-3">
+          <AdjuntosFormFields idPrefix="nueva-captura" disabled={cargando} />
+        </div>
       </div>
       {error ? (
         <p className="text-sm text-red-600 dark:text-red-400" role="alert">
           {error}
         </p>
       ) : null}
-      <div className="flex gap-3">
+      <div className="flex flex-wrap gap-3">
         <button
           type="submit"
           disabled={cargando}
-          className="rounded-lg bg-violet-600 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-700 disabled:opacity-50"
+          className="rounded-lg bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-violet-700 disabled:opacity-50"
         >
           {cargando ? "Guardando…" : "Guardar en bandeja"}
         </button>
         <button
           type="button"
           onClick={() => router.back()}
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-100 dark:hover:bg-zinc-800"
+          className="rounded-lg border border-zinc-300 px-4 py-2.5 text-sm font-medium text-zinc-800 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-100 dark:hover:bg-zinc-800"
         >
           Cancelar
         </button>
