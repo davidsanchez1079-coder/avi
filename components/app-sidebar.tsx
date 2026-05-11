@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Inbox, StickyNote, CheckSquare } from "lucide-react";
+import { Inbox, KeyRound, StickyNote, CheckSquare } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/lib/supabase/server";
 import { cerrarSesion } from "@/lib/actions/auth";
@@ -44,6 +44,13 @@ export async function AppSidebar() {
         >
           <CheckSquare className="h-4 w-4 shrink-0" aria-hidden />
           Tareas
+        </Link>
+        <Link
+          href="/cuenta/contrasena"
+          className="flex items-center gap-2 rounded-lg px-3 py-2 text-zinc-700 hover:bg-white hover:text-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+        >
+          <KeyRound className="h-4 w-4 shrink-0" aria-hidden />
+          Contraseña
         </Link>
       </nav>
       <div className="mt-auto space-y-2 border-t border-zinc-200 p-3 dark:border-zinc-800">

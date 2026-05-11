@@ -13,7 +13,8 @@ export default async function LoginPage({ searchParams }: Props) {
         </Link>
         <h1 className="mt-2 text-2xl font-bold text-zinc-900 dark:text-zinc-50">Entrar</h1>
         <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-          Agenda Virtual Inteligente — Fase 1 (bandeja, notas y tareas).
+          Entra con tu correo y contraseña. Si aún no tienes contraseña, usa recuperación o el enlace mágico y luego
+          fíjala en «Contraseña» dentro de la app.
         </p>
         <div className="mt-8">
           <LoginForm errorParam={sp.error} />

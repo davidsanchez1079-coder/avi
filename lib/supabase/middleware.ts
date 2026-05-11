@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { supabaseCookieOptions } from "@/lib/supabase/auth-cookies";
 import { isSupabaseConfigured } from "@/lib/supabase/credentials";
 
 const RUTAS_PUBLICAS = ["/login", "/auth/callback"];
@@ -36,6 +37,7 @@ export async function updateSession(request: NextRequest) {
     url,
     anonKey,
     {
+      cookieOptions: supabaseCookieOptions,
       cookies: {
         getAll() {
           return request.cookies.getAll();

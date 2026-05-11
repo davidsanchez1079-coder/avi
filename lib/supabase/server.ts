@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { supabaseCookieOptions } from "@/lib/supabase/auth-cookies";
 import { getSupabaseCredentials } from "@/lib/supabase/credentials";
 
 /** Cliente Supabase en el servidor (Server Components y Server Actions). */
@@ -11,6 +12,7 @@ export async function createClient() {
     url,
     anonKey,
     {
+      cookieOptions: supabaseCookieOptions,
       cookies: {
         getAll() {
           return cookieStore.getAll();
